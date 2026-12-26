@@ -1,5 +1,3 @@
-//def xgs
-
 pipeline {
     agent any
     environment {
@@ -9,54 +7,25 @@ pipeline {
         IMAGE_TAG_DEV = "dev-latest"
         ANSIBLE_IP = credentials('ip-ansible')
         // Repositories
-        DOCKERH_REPO = "juronja"
-        // ECR_REPO = "233207430299.dkr.ecr.eu-central-1.amazonaws.com"
     }
     options { buildDiscarder(logRotator(numToKeepStr: '10')) } // keeping only X number of builds
     stages {
-        stage('Build DEV for Nexus') {
+        stage('Build DEV for GHCR') {
             environment {
-                NEXUS_CREDS = credentials('nexus-creds')
-                NEXUS_REPO = "homelab.lan:8082"
+                GHCR_CREDS = credentials('ghcr-creds')
+                GHCR_REPO = "ghcr.io/juronja"
             }
             when {
                 branch "dev"
             }
             steps {
-                echo "Building DEV Docker image for Nexus ..."
-                sh "docker build -t $NEXUS_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV ."
+                echo "Building DEV Docker image for GHCR ..."
+                sh "docker build -t $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV ."
                 // Next line in single quotes for security
-                sh 'echo $NEXUS_CREDS_PSW | docker login -u $NEXUS_CREDS_USR --password-stdin $NEXUS_REPO'
-                sh "docker push $NEXUS_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
+                sh 'echo $GHCR_CREDS_PSW | docker login -u $GHCR_CREDS_USR --password-stdin $GHCR_REPO'
+                sh "docker push $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
             }
         }
-        // stage('Build DEV for ECR') {
-        //     environment {
-        //         ECR_CREDS = credentials('ecr-creds')
-        //     }
-        //     when {
-        //         branch "dev"
-        //     }
-        //     steps {
-        //         echo "Building DEV Docker image for ECR ..."
-        //         sh "docker build -t $ECR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV ."
-        //         // Next line in single quotes for security
-        //         sh 'echo $ECR_CREDS_PSW | docker login -u $ECR_CREDS_USR --password-stdin $ECR_REPO'
-        //         sh "docker push $ECR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
-        //     }
-        // }
-
-        // stage('Unit tests') {
-        //     when {
-        //         branch "main" 
-        //     }
-        //     steps {
-        //         script {
-        //             echo "Unit testing $PROJECT_NAME ..."
-        //         }
-        //     }
-        // }
-
         stage('Deploy DEV on HOMELAB (Host)') {
             environment {
                 MONGO_CREDS = credentials('creds-mongo-utm-builder') // fetches a set of credentials based on the identifier
@@ -75,28 +44,10 @@ pipeline {
                 sh "docker compose up -d --remove-orphans"
             }
         }
-        // stage('Deploy DEV on DOKS') {
-        //     environment {
-        //         K8S_NAMESPACE = "utm-builder"
-        //         APP_IMAGE = "$ECR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
-        //         HELM_FOLDER = "helm-chart"
-        //     }
-        //     when {
-        //         branch "dev" 
-        //     }
-        //     input {
-        //         message 'Deploy on DOKS?'
-        //     }
-        //     steps {
-        //         script {
-        //             echo "Deploying helm on DOKS ..."
-        //             sh "envsubst < $HELM_FOLDER/values.yaml | helm upgrade $PROJECT_NAME $HELM_FOLDER -n $K8S_NAMESPACE --install -f -"
-        //         }
-        //     }
-        // }
         stage('Build MAIN for Dockerhub') {
             environment {
                 DOCKERHUB_CREDS = credentials('dockerhub-creds')
+                DOCKERH_REPO = "juronja"
             }
             when {
                 branch "main" 
