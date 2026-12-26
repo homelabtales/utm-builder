@@ -5,8 +5,6 @@ pipeline {
         IMAGE_NAME = "utm-builder"
         PROJECT_NAME = "utm-builder"
         IMAGE_TAG_DEV = "dev-latest"
-        ANSIBLE_IP = credentials('ip-ansible')
-        // Repositories
     }
     options { buildDiscarder(logRotator(numToKeepStr: '10')) } // keeping only X number of builds
     stages {
