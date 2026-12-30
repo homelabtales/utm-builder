@@ -8,7 +8,7 @@ services:
     extends:
       file: compose.base.yaml
       service: app
-    image: ghcr.io/juronja/utm-builder:dev-latest
+    image: ghcr.io/homelabtales/utm-builder:dev-latest
     pull_policy: always # Compose always pulls the image from the registry.
     depends_on:
       db:
