@@ -11,7 +11,7 @@ pipeline {
         stage('Build DEV for GHCR') {
             environment {
                 GHCR_CREDS = credentials('ghcr-creds')
-                GHCR_REPO = "ghcr.io/juronja"
+                GHCR_REPO = "ghcr.io/homelabtales"
             }
             when {
                 branch "dev"
