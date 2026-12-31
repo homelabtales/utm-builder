@@ -8,22 +8,22 @@ pipeline {
     }
     options { buildDiscarder(logRotator(numToKeepStr: '10')) } // keeping only X number of builds
     stages {
-        stage('Build DEV for GHCR') {
-            environment {
-                GHCR_CREDS = credentials('ghcr-creds')
-                GHCR_REPO = "ghcr.io/homelabtales"
-            }
-            when {
-                branch "dev"
-            }
-            steps {
-                echo "Building DEV Docker image for GHCR ..."
-                sh "docker build -t $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV ."
-                // Next line in single quotes for security
-                sh 'echo $GHCR_CREDS_PSW | docker login -u $GHCR_CREDS_USR --password-stdin $GHCR_REPO'
-                sh "docker push $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
-            }
-        }
+        // stage('Build DEV for GHCR') {
+        //     environment {
+        //         GHCR_CREDS = credentials('ghcr-creds')
+        //         GHCR_REPO = "ghcr.io/homelabtales"
+        //     }
+        //     when {
+        //         branch "dev"
+        //     }
+        //     steps {
+        //         echo "Building DEV Docker image for GHCR ..."
+        //         sh "docker build -t $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV ."
+        //         // Next line in single quotes for security
+        //         sh 'echo $GHCR_CREDS_PSW | docker login -u $GHCR_CREDS_USR --password-stdin $GHCR_REPO'
+        //         sh "docker push $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
+        //     }
+        // }
         stage('Deploy DEV on HOMELAB (Host)') {
             environment {
                 MONGO_CREDS = credentials('creds-mongo-utm-builder') // fetches a set of credentials based on the identifier
