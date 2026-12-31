@@ -27,7 +27,7 @@ jobs:
       run: docker build . -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG_DEV }}
     - name: Push docker image to GHCR
       run: docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG_DEV }}
-    - name: Deploy on DOCKERHOST-DEV
+    - name: Deploy to DOCKERHOST-DEV
       uses: appleboy/ssh-action@v1
       with:
         host: dockerhost-dev.lan
