@@ -5,10 +5,6 @@ on:
     branches: [ "dev" ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  packages: write
-
 jobs:
   build:
     runs-on: self-hosted
@@ -16,7 +12,9 @@ jobs:
       REGISTRY: ghcr.io/homelabtales
       IMAGE_NAME: utm-builder
       IMAGE_TAG_DEV: dev-latest
-
+    permissions:
+      contents: read
+      packages: write
     steps:
     - uses: actions/checkout@v7
     - name: Log in to GHCR
