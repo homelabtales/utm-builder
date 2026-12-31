@@ -24,24 +24,24 @@ pipeline {
         //         sh "docker push $GHCR_REPO/$IMAGE_NAME:$IMAGE_TAG_DEV"
         //     }
         // }
-        stage('Deploy DEV on HOMELAB (Host)') {
-            environment {
-                MONGO_CREDS = credentials('creds-mongo-utm-builder') // fetches a set of credentials based on the identifier
-                MONGO_ADMIN_USER = "$MONGO_CREDS_USR" // uses above creds. essential for bringing the variables to jenkins container
-                MONGO_ADMIN_PASS = "$MONGO_CREDS_PSW" // uses above creds. essential for bringing the variables to jenkins container
-            }
-            when {
-                branch "dev" 
-            }
-            steps {
-                sh "docker image prune --all --force"
-                // sh "printenv"
-                sh "curl -o compose.base.yaml https://raw.githubusercontent.com/juronja/utm-builder/refs/heads/dev/compose.base.yaml > compose.base.yaml"
-                sh "curl -o compose.yaml https://raw.githubusercontent.com/juronja/utm-builder/refs/heads/dev/compose.dev.yaml > compose.yaml"
-                echo "Starting container $PROJECT_NAME ..."
-                sh "docker compose up -d --remove-orphans"
-            }
-        }
+        // stage('Deploy DEV on HOMELAB (Host)') {
+        //     environment {
+        //         MONGO_CREDS = credentials('creds-mongo-utm-builder') // fetches a set of credentials based on the identifier
+        //         MONGO_ADMIN_USER = "$MONGO_CREDS_USR" // uses above creds. essential for bringing the variables to jenkins container
+        //         MONGO_ADMIN_PASS = "$MONGO_CREDS_PSW" // uses above creds. essential for bringing the variables to jenkins container
+        //     }
+        //     when {
+        //         branch "dev" 
+        //     }
+        //     steps {
+        //         sh "docker image prune --all --force"
+        //         // sh "printenv"
+        //         sh "curl -o compose.base.yaml https://raw.githubusercontent.com/juronja/utm-builder/refs/heads/dev/compose.base.yaml > compose.base.yaml"
+        //         sh "curl -o compose.yaml https://raw.githubusercontent.com/juronja/utm-builder/refs/heads/dev/compose.dev.yaml > compose.yaml"
+        //         echo "Starting container $PROJECT_NAME ..."
+        //         sh "docker compose up -d --remove-orphans"
+        //     }
+        // }
         stage('Build MAIN for Dockerhub') {
             environment {
                 DOCKERHUB_CREDS = credentials('dockerhub-creds')
