@@ -2,30 +2,38 @@ name: Build and Deploy
 
 on:
   push:
-    branches: [ "main" ]
-    paths:
-      - 'dist/**'
+    branches: [ "dev" ]
+    # paths:
+    #   - 'dist/**'
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: self-hosted
+    env:
+      REGISTRY: ghcr.io/homelabtales
+      IMAGE_NAME: utm-builder
+      IMAGE_TAG_DEV: dev-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
     - uses: actions/checkout@v7
-    - name: Log in to Docker Hub
+    - name: Log in to GHCR
       uses: docker/login-action@v3
       with:
-        username: ${{ vars.DOCKER_HUB_USER }}
-        password: ${{ secrets.DOCKER_HUB_TOKEN }}      
-    - name: Build Docker image
-      run: docker build . -t juronja/dilute-right:latest
-    - name: Push docker image to Docker hub
-      run: docker push juronja/dilute-right:latest
-    - name: Deploy on HOSTING-PROD
-      uses: appleboy/ssh-action@v1
-      with:
-        host: hosting-prod.lan
-        username: ${{ vars.HOSTING_PROD_SSH_USER }}
-        key: ${{ secrets.HOSTING_PROD_SSH_PRIVATE_KEY }}
-        script_path: compose-commands.sh
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}      
+    - name: Build DEV for GHCR
+      run: docker build . -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG_DEV }}
+    - name: Push docker image to GHCR
+      run: docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG_DEV }}
+    # - name: Deploy on DOCKERHOST-DEV
+    #   uses: appleboy/ssh-action@v1
+    #   with:
+    #     host: dockerhost-dev.lan
+    #     username: ${{ vars.DOCKERHOST_DEV_SSH_USER }}
+    #     key: ${{ secrets.DOCKERHOST_DEV_SSH_PRIVATE_KEY }}
+    #     script_path: compose-commands.sh

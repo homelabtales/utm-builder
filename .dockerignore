@@ -10,5 +10,4 @@
 *.sh
 Dockerfile
 npm-debug.log
-compose.yaml
 Jenkinsfile
