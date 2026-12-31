@@ -23,7 +23,7 @@ jobs:
         registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}      
-    - name: Build DEV for GHCR
+    - name: Build and Push DEV image to GHCR
       run: docker build . -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG_DEV }}
     - name: Push docker image to GHCR
       run: docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG_DEV }}
