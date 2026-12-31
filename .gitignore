@@ -22,8 +22,3 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
-
-# Terraform
-.terraform*
-*.tfstate*
-*.tfvars
